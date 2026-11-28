@@ -347,10 +347,10 @@ details.docs[open] summary{margin-bottom:0}
           <ul class="steps small" style="list-style:disc">
             <li><b>CRAF:</b> o prazo que vale é o “Renovar até”, não a validade impressa. CRAF de CAC emitido antes de 21/07/2023 passou a valer 3 anos a partir dessa data (IN DG/PF 311/2025, art. 68, parágrafo único), e a renovação segue a IN DG/PF 330/2026, pelo mês do seu nascimento. Data-limite para protocolar:
               <div class="tbl330"><span>jan <b>01/02/2027</b></span><span>fev <b>01/03/2027</b></span><span>mar <b>31/03/2027</b></span><span>abr <b>30/04/2027</b></span><span>mai <b>31/05/2027</b></span><span>jun <b>30/06/2027</b></span><span>jul <b>02/08/2027</b></span><span>ago <b>31/08/2026</b></span><span>set <b>30/09/2026</b></span><span>out <b>03/11/2026</b></span><span>nov <b>30/11/2026</b></span><span>dez <b>04/01/2027</b></span></div>
-              O app não calcula: informe a data no cadastro da arma. Sem “Renovar até”, o aviso usa a validade impressa.</li>
+              O app não calcula: informe a data no cadastro da arma. Sem “Renovar até”, o aviso só usa a validade impressa se o CRAF foi emitido a partir de 21/07/2023; se for anterior, ou sem expedição informada, o app pede a data.</li>
             <li><b>Guia de tráfego de treino:</b> vale no máximo 6 meses (IN 311, art. 42). O aviso usa a data “válida até” que você informar.</li>
             <li><b>CR:</b> a revalidação deve ser pedida até 30 dias antes do vencimento (IN 311, art. 22, §1º). O aviso já desconta esses 30 dias.</li>
-            <li>Aviso em amarelo a 60 dias ou menos do prazo; em vermelho depois de vencido.</li>
+            <li>Aviso em amarelo a 60 dias ou menos do prazo; em vermelho depois de vencido. Prazos iguais de várias armas aparecem num aviso só.</li>
           </ul>
         </details>
         <button class="btn sec block" id="docs-exp">Exportar documentos (CSV)</button>
@@ -496,7 +496,7 @@ details.docs[open] summary{margin-bottom:0}
 <script>
 (function(){
 "use strict";
-const APP_VERSAO = "2.1.1 · 27/11/2026";
+const APP_VERSAO = "2.1.2 · 27/11/2026";
 /* ---------- Provas (guia rápido oficial CBTC 19/10/2026, cards do app e vídeos) ---------- */
 const P = (id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec)=>({id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec:mec||null});
 const PROVAS = [
@@ -536,7 +536,8 @@ const BYID = Object.fromEntries(PROVAS.map(p=>[p.id,p]));
 const ALVOS = {CBTC:["TRP","4 Cores","Humanoide"],ISA:["B-27","4x2","Ring of Fire"]};
 const ALVO_NOME = {"TRP":"Alvo TRP","4 Cores":"Alvo 4 cores","Humanoide":"Alvo humanoide","B-27":"Alvo B-27","4x2":"Alvo 4x2","Ring of Fire":"Alvo Ring of Fire"};
 const RANK_TXT = {hf:"Hit factor",pontos:"Pontos","?":"A confirmar"};
-const MAT_PADRAO = ["Alvos oficiais: TRP, 4 cores (PF) e humanoide (CBTC)","Obreias brancas e pretas","Óculos e abafador","Timer de tiro","Celular para filmar e tripé","Coldre e porta-carregador","3 carregadores ou mais","Roupa com bolso (Turco)","Jaqueta para coldre velado (Guns N'Shot)","Munição contada por prova","Documentos: CR, CRAF e guia de tráfego"];
+const MAT_OB4 = "Obreias vermelhas, amarelas, azuis e verdes (alvo 4 cores)";
+const MAT_PADRAO = ["Alvos oficiais: TRP, 4 cores (PF) e humanoide (CBTC)","Obreias brancas e pretas","Obreias vermelhas, amarelas, azuis e verdes (alvo 4 cores)","Óculos e abafador","Timer de tiro","Celular para filmar e tripé","Coldre e porta-carregador","3 carregadores ou mais","Roupa com bolso (Turco)","Jaqueta para coldre velado (Guns N'Shot)","Munição contada por prova","Documentos: CR, CRAF e guia de tráfego"];
 const COLS = ["ID","Data","Etapa","Federação","Prova","Alvo","Categoria","Arma","Calibre","Munição","Carga","Pontos","Tempo (s)","Disparos","X","Miss","Hit factor","Observações","Atirador","Tipo","Lançada na CBTC","Versão"];
 const MECS = {curta:[["pistola","Pistola"],["revolver","Revólver"],["outro","Outro"]], longa:[["semi","Semiautomática"],["lever","Lever action"],["ferrolho","Ferrolho"],["bomba","Bomba (pump)"],["basculante","Basculante"],["outro","Outro"]]};
 const MEC_NOME = Object.fromEntries([...MECS.curta,...MECS.longa]);
@@ -624,22 +625,31 @@ function paraIso(s){ s=String(s||"").trim(); if(isoValida(s)) return s; const m=
 const diaUTC = iso=>Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));
 const diasAte = iso=>Math.round((diaUTC(iso)-diaUTC(hoje()))/86400000);
 function somaDias(iso,n){ const d=new Date(diaUTC(iso)+n*86400000); return d.toISOString().slice(0,10); }
+/* Prazos agrupados: mesmo tipo e mesma data viram um item só, com as armas juntas.
+   CRAF sem "Renovar até": só usa a validade impressa se a expedição for de 21/07/2023 em diante;
+   antes disso o prazo é o da IN 330, então o app pede a data em vez de avisar pela validade impressa. */
+const CORTE_IN330="2023-07-21";
 function prazosDocs(){
-  const out=[];
-  if(isoValida(D.cr.validade)) out.push({titulo:"CR: pedir revalidação", venc:"CR: prazo de revalidação passou", arma:"", data:somaDias(D.cr.validade,-30), extra:"vence "+dataBR(D.cr.validade)});
+  const itens=[];
+  if(isoValida(D.cr.validade)) itens.push({titulo:"CR: pedir revalidação", venc:"CR: prazo de revalidação passou", arma:"", data:somaDias(D.cr.validade,-30), extra:"vence "+dataBR(D.cr.validade)});
   equipsAtivos().forEach(e=>{ const d=docsArma(e.id);
-    if(isoValida(d.renovar)) out.push({titulo:"CRAF: protocolar renovação", venc:"CRAF: prazo de renovação passou", arma:e.apelido, data:d.renovar});
-    else if(isoValida(d.crafVal)) out.push({titulo:"CRAF vence", venc:"CRAF vencido", arma:e.apelido, data:d.crafVal});
-    if(isoValida(d.gteAte)) out.push({titulo:"Guia de tráfego vence", venc:"Guia de tráfego vencida", arma:e.apelido, data:d.gteAte});
+    if(isoValida(d.renovar)) itens.push({titulo:"CRAF: protocolar renovação", venc:"CRAF: prazo de renovação passou", arma:e.apelido, data:d.renovar});
+    else if(isoValida(d.crafExp)&&d.crafExp>=CORTE_IN330){ if(isoValida(d.crafVal)) itens.push({titulo:"CRAF vence", venc:"CRAF vencido", arma:e.apelido, data:d.crafVal}); }
+    else if(isoValida(d.crafExp)) itens.push({titulo:"CRAF: informe o Renovar até", arma:e.apelido, data:"", pend:true, extra:"emitido antes de 21/07/2023: prazo da IN 330"});
+    else if(d.craf||isoValida(d.crafVal)) itens.push({titulo:"CRAF: informe a expedição ou o Renovar até", arma:e.apelido, data:"", pend:true, extra:"sem isso não dá para saber o prazo"});
+    if(isoValida(d.gteAte)) itens.push({titulo:"Guia de tráfego vence", venc:"Guia de tráfego vencida", arma:e.apelido, data:d.gteAte});
   });
-  out.forEach(p=>{ p.dias=diasAte(p.data); if(p.dias<0) p.titulo=p.venc; });
-  return out.sort((a,b)=>a.data.localeCompare(b.data)||a.arma.localeCompare(b.arma));
+  const grupos=new Map();
+  itens.forEach(p=>{ const k=p.titulo+"|"+p.data; const g=grupos.get(k); if(g){ if(p.arma) g.armas.push(p.arma); } else grupos.set(k,Object.assign({},p,{armas:p.arma?[p.arma]:[]})); });
+  const out=[...grupos.values()];
+  out.forEach(p=>{ p.armas.sort((a,b)=>a.localeCompare(b)); p.arma=p.armas.join(", "); p.dias=p.pend?null:diasAte(p.data); if(p.dias!==null&&p.dias<0) p.titulo=p.venc; });
+  return out.sort((a,b)=>(b.pend?1:0)-(a.pend?1:0)||a.data.localeCompare(b.data)||a.titulo.localeCompare(b.titulo));
 }
 function quandoTxt(dias){ return dias<0? `há ${-dias} dia${dias<-1?"s":""}` : dias===0? "hoje" : dias===1? "amanhã" : `em ${dias} dias`; }
 function renderAvisosDocs(){
   const box=$("#avisos-docs");
   if(!D.ativo){ box.innerHTML=""; return; }
-  box.innerHTML=prazosDocs().filter(p=>p.dias<=60).map(p=>`<div class="aviso${p.dias<0?" venc":""}"><span><b>${esc(p.titulo)}</b>${p.arma?" · "+esc(p.arma):""} · ${p.dias<0?"":"até "}${dataBR(p.data)}${p.extra?" ("+esc(p.extra)+")":""} · ${quandoTxt(p.dias)}</span><button data-goto-docs>Ver</button></div>`).join("");
+  box.innerHTML=prazosDocs().filter(p=>p.pend||p.dias<=60).map(p=>`<div class="aviso${!p.pend&&p.dias<0?" venc":""}"><span><b>${esc(p.titulo)}</b>${p.arma?" · "+esc(p.arma):""}${p.pend?(p.extra?" · "+esc(p.extra):""):` · ${p.dias<0?"":"até "}${dataBR(p.data)}${p.extra?" ("+esc(p.extra)+")":""} · ${quandoTxt(p.dias)}`}</span><button data-goto-docs>Ver</button></div>`).join("");
 }
 function renderDocs(){
   $("#docs-ativo").checked=D.ativo;
@@ -649,7 +659,7 @@ function renderDocs(){
   $("#d-cr").value=D.cr.numero||""; $("#d-cr-val").value=D.cr.validade||"";
   if(!D.ativo) return;
   const ps=prazosDocs();
-  $("#docs-prazos").innerHTML = ps.length? ps.map(p=>`<div class="prazo"><div style="min-width:0"><div class="prova-nome">${esc(p.titulo)}</div><div class="meta">${p.arma?`<span>${esc(p.arma)}</span>`:""}${p.extra?`<span>${esc(p.extra)}</span>`:""}</div></div><div><div class="num">${dataBR(p.data)}</div><div class="quando ${p.dias<0?"venc":p.dias<=60?"perto":"muted"}">${quandoTxt(p.dias)}</div></div></div>`).join("")
+  $("#docs-prazos").innerHTML = ps.length? ps.map(p=>`<div class="prazo"><div style="min-width:0"><div class="prova-nome">${esc(p.titulo)}</div><div class="meta">${p.arma?`<span>${esc(p.arma)}</span>`:""}${p.extra?`<span>${esc(p.extra)}</span>`:""}</div></div><div>${p.pend?`<div class="quando perto">sem prazo</div>`:`<div class="num">${dataBR(p.data)}</div><div class="quando ${p.dias<0?"venc":p.dias<=60?"perto":"muted"}">${quandoTxt(p.dias)}</div>`}</div></div>`).join("")
     : `<div class="empty"><p>Nenhum prazo informado. Preencha a validade do CR em Seus dados e os documentos de cada arma no cadastro dela, ou importe o arquivo de documentos.</p></div>`;
 }
 function docsFormPreencher(id){
@@ -714,6 +724,12 @@ const provasVivas = ()=>vivas().filter(p=>p.tipo!=="treino");
 const equipsAtivos = ()=>S.estado.equipamentos.filter(e=>!e.arquivado);
 const equipPorId = id=>S.estado.equipamentos.find(e=>e.id===id);
 
+/* arma reconstruída a partir de uma passada (migração da 1.0 e importação em aparelho sem armas) */
+function armaDaPassada(p){
+  const cat=p.categoria||""; const tipo=/^curta/i.test(cat)?"curta":"longa";
+  return { id:uid(), apelido:p.arma.trim(), modelo:"", tipo, calibre:p.calibre||"", alma:/lisa/i.test(cat)?"lisa":"raiada", uso:/restrit/i.test(cat)?"restrito":"permitido",
+    mec: /puma|winchester|rossi|lever/i.test(p.arma)?"lever":(tipo==="curta"?(/revolv|rt\s?\d|s&w|smith/i.test(p.arma)?"revolver":"pistola"):"outro") };
+}
 /* ---------- Migração da versão 1 ---------- */
 function migrar(){
   const ps=todas();
@@ -727,17 +743,18 @@ function migrar(){
   });
   // feitas da v1 não sabiam a categoria: valem para todas
   Object.keys(S.estado.feitas||{}).forEach(et=>{ const m=S.estado.feitas[et]; Object.keys(m).forEach(k=>{ if(!k.includes("|")){ m["*|"+k]=true; delete m[k]; } }); });
+  // 2.1.2: obreias coloridas do alvo 4 cores, uma vez só (se apagar, não volta)
+  if(!S.estado.migrMat4c){
+    S.estado.migrMat4c=true; const L=S.estado.matItens||(S.estado.matItens=MAT_PADRAO.slice());
+    if(!L.includes(MAT_OB4)){ const i=L.indexOf("Obreias brancas e pretas"); if(i>=0) L.splice(i+1,0,MAT_OB4); else L.push(MAT_OB4); }
+    saveLocal();
+  }
   if(!S.estado.migrV2){
     S.estado.migrV2=true;
     if(!S.estado.equipamentos.length){
       const vistos=new Map();
       ps.filter(p=>p.arma&&!p.apagado).forEach(p=>{ const k=p.arma.trim().toLowerCase(); if(!vistos.has(k)) vistos.set(k,p); });
-      vistos.forEach(p=>{
-        const cat=p.categoria||""; const tipo=/^curta/i.test(cat)?"curta":"longa";
-        const e={ id:uid(), apelido:p.arma.trim(), modelo:"", tipo, calibre:p.calibre||"", alma:/lisa/i.test(cat)?"lisa":"raiada", uso:/restrit/i.test(cat)?"restrito":"permitido",
-          mec: /puma|winchester|rossi|lever/i.test(p.arma)?"lever":(tipo==="curta"?(/revolv|rt\s?\d|s&w|smith/i.test(p.arma)?"revolver":"pistola"):"outro") };
-        S.estado.equipamentos.push(e);
-      });
+      vistos.forEach(p=>S.estado.equipamentos.push(armaDaPassada(p)));
       if(vistos.size){ S.estado.avisoMigr=true; }
     }
     ps.forEach(p=>{ if(!p.equipId&&p.arma){ const e=S.estado.equipamentos.find(x=>x.apelido.toLowerCase()===p.arma.trim().toLowerCase()); if(e) p.equipId=e.id; } });
@@ -1201,7 +1218,7 @@ function importar(txt){
   const rows=parseCSV(txt); if(!rows.length) return 0;
   const h=rows[0].map(s=>s.trim()); const ix=n=>h.indexOf(n);
   if(ix("ID")<0||ix("Prova")<0){ toast("Esse arquivo não parece exportado por este app."); return 0; }
-  let n=0;
+  let n=0; const semArmas=!S.estado.equipamentos.length; let recriadas=0;
   rows.slice(1).forEach(r=>{
     const g=k=>ix(k)<0?"":(r[ix(k)]??"");
     const id=g("ID"); if(!id||id.startsWith("TESTE-")) return;
@@ -1210,7 +1227,12 @@ function importar(txt){
     const tipoCol=g("Tipo"); const treino=tipoCol==="Treino"||g("Prova")==="Treino";
     const prova=PROVAS.find(p=>p.nome===g("Prova"));
     const pontos=num(g("Pontos")), tempo=num(g("Tempo (s)"));
-    const eq=S.estado.equipamentos.find(e=>e.apelido.toLowerCase()===g("Arma").toLowerCase());
+    let eq=S.estado.equipamentos.find(e=>e.apelido.toLowerCase()===String(g("Arma")).trim().toLowerCase());
+    // aparelho novo (sem armas): recria o cadastro a partir das passadas
+    if(!eq&&semArmas&&String(g("Arma")).trim()&&g("Categoria")&&tipoCol!=="Apagada"){
+      eq=armaDaPassada({arma:String(g("Arma")),calibre:g("Calibre"),categoria:g("Categoria")==="Cal. 12"?"Longa lisa permitida":g("Categoria")});
+      S.estado.equipamentos.push(eq); recriadas++;
+    }
     S.passadas[id]={ id, criado:ex?.criado||Date.now(), tipo:treino?"treino":"prova", data:g("Data"), etapa:g("Etapa")||g("Data").slice(0,7), provaId:prova?prova.id:"", prova:g("Prova"), fed:g("Federação"), alvo:g("Alvo"),
       equipId:eq?eq.id:"", categoria:g("Categoria")==="Cal. 12"?"Longa lisa permitida":g("Categoria"), arma:g("Arma"), calibre:g("Calibre"), municao:g("Munição")||"Fábrica", carga:g("Carga"),
       pontos, tempo, disparos:num(g("Disparos")), x:num(g("X")), miss:num(g("Miss")), hf:calcHF(pontos,tempo), obs:g("Observações"), cbtc:g("Lançada na CBTC")==="Sim",
@@ -1218,6 +1240,7 @@ function importar(txt){
     const p=S.passadas[id]; p.exportadoEm=p.atualizado; p.meta=Date.now();
     remoteWrite("p_"+id,p); n++;
   });
+  if(recriadas){ salvarEstado(); setTimeout(()=>toast(`${recriadas} arma${recriadas>1?"s":""} recriada${recriadas>1?"s":""} das passadas. Confira em Mais → Minhas armas e remova as do clube.`),3000); }
   saveLocal(); renderAll(); return n;
 }
 
