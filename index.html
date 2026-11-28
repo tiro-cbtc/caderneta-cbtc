@@ -354,17 +354,11 @@ details.docs[open] summary{margin-bottom:0}
           </ul>
         </details>
         <button class="btn sec block" id="docs-exp">Exportar documentos (CSV)</button>
-        <p class="hint">Os documentos ficam só neste aparelho: não entram na exportação de passadas, na planilha nem no envio automático. Para trocar de aparelho, exporte aqui e importe no novo em Cópia de segurança → Importar CSV.</p>
+        <p class="hint">Os documentos ficam só neste aparelho: não entram na exportação de passadas nem na planilha. Para trocar de aparelho, exporte aqui e importe no novo em Cópia de segurança → Importar CSV.</p>
       </div>
     </div>
 
-    <div class="card">
-      <div class="field"><label>Forma de envio para a planilha</label>
-        <div class="seg" id="exp-modo"><button type="button" data-v="manual" aria-pressed="true">Manual</button><button type="button" data-v="auto" aria-pressed="false">Automático</button></div>
-      </div>
-      <p class="hint" id="exp-modo-txt"></p>
-    </div>
-
+    <div class="aviso" id="aviso-fim-auto" hidden><span><b>O envio automático para o Google Planilhas saiu do app.</b> A sua planilha continua valendo: exporte aqui e cole nela, na aba Histórico. A passada editada entra como linha nova, e a coluna Vale conta só a versão mais recente. No Google, você pode arquivar a implantação do script (Implantar → Gerenciar implantações).</span><button type="button" id="fim-auto-ok">Ok</button></div>
     <div class="card" id="box-manual">
       <h3>Exportar agora</h3>
       <div class="field"><label for="exp-periodo">O que exportar</label>
@@ -374,25 +368,6 @@ details.docs[open] summary{margin-bottom:0}
       <button class="btn block" id="exp-copiar">Copiar para colar na planilha</button>
       <div class="row"><button class="btn sec" id="exp-csv">Baixar CSV</button><button class="btn sec" id="exp-xlsx">Baixar Excel</button></div>
       <p class="hint">Na planilha, clique na primeira linha vazia da aba Histórico, coluna A, e cole. Uma passada editada ou apagada entra de novo como linha nova, e a planilha passa a considerar só a versão mais recente.</p>
-    </div>
-
-    <div class="card" id="box-auto" hidden>
-      <h3>Envio automático</h3>
-      <div class="field"><label for="auto-url">Endereço do script da sua planilha</label><input id="auto-url" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocomplete="off"></div>
-      <p class="status" id="auto-status"></p>
-      <div class="row"><button class="btn" id="auto-enviar">Enviar pendentes</button><button class="btn sec" id="auto-testar">Testar</button></div>
-      <details><summary>Como ligar a sua planilha (uma vez só)</summary>
-        <ol class="steps small">
-          <li>Envie a planilha modelo para o seu Google Drive e abra com o Google Planilhas.</li>
-          <li>Menu <b>Extensões → Apps Script</b>. Apague o que estiver lá e cole o código abaixo.</li>
-          <li><b>Implantar → Nova implantação → App da Web</b>. Executar como: <b>eu</b>. Quem pode acessar: <b>qualquer pessoa</b>. Autorize.</li>
-          <li>Copie o endereço que termina em <b>/exec</b> e cole no campo acima.</li>
-          <li>Toque em <b>Testar</b>. O app confirma quando a planilha recebeu. Depois apague a linha de teste.</li>
-        </ol>
-        <p class="hint">Já tinha ligado na versão anterior? Cole o código novo no mesmo projeto e use <b>Implantar → Gerenciar implantações → editar → Nova versão</b>. O endereço continua o mesmo.</p>
-        <pre class="code" id="gs-code"></pre>
-        <button class="btn sec block" id="gs-copiar" style="margin-top:8px">Copiar código do script</button>
-      </details>
     </div>
 
     <div class="card">
@@ -405,7 +380,7 @@ details.docs[open] summary{margin-bottom:0}
         <div class="field"><label for="d-cr">Nº do CR</label><input id="d-cr" autocomplete="off"></div>
         <div class="field"><label for="d-cr-val">Validade do CR</label><input type="date" id="d-cr-val"></div>
       </div>
-      <p class="hint">O nome entra no arquivo exportado e no envio automático.<span id="perfil-cr-txt" hidden> O CR fica só neste aparelho.</span></p>
+      <p class="hint">O nome entra no arquivo exportado.<span id="perfil-cr-txt" hidden> O CR fica só neste aparelho.</span></p>
     </div>
 
     <div class="card">
@@ -438,7 +413,7 @@ details.docs[open] summary{margin-bottom:0}
       <li><b>Lançar:</b> escolha a categoria, a arma (só aparecem as daquela categoria), a prova e registre pontos, tempo, disparos, X e miss. Lance também os treinos. Marque quando já tiver lançado no app da CBTC.</li>
       <li><b>Resultados:</b> o melhor de cada prova na etapa, a comparação com o mês anterior e o que falta lançar na CBTC antes do prazo.</li>
       <li><b>Habitualidade:</b> competições e treinos por categoria nos últimos 12 meses, no ano ou na etapa.</li>
-      <li><b>Mais → Exportar:</b> copie para a sua planilha ou ligue o envio automático para o Google Planilhas.</li>
+      <li><b>Mais → Exportar:</b> copie ou baixe as passadas e cole na sua planilha.</li>
       <li><b>Mais → Meus documentos (opcional):</b> guarde CR, CRAF e guia de tráfego e receba aviso na tela Etapa antes dos prazos. Esses dados ficam só no aparelho.</li>
     </ol>
     <h3>Instalar no celular</h3>
@@ -496,7 +471,7 @@ details.docs[open] summary{margin-bottom:0}
 <script>
 (function(){
 "use strict";
-const APP_VERSAO = "2.1.2 · 27/11/2026";
+const APP_VERSAO = "2.1.3 · 27/11/2026";
 /* ---------- Provas (guia rápido oficial CBTC 19/10/2026, cards do app e vídeos) ---------- */
 const P = (id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec)=>({id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec:mec||null});
 const PROVAS = [
@@ -572,7 +547,7 @@ function ordemCat(c){ return ["Curta restrita","Curta permitida","Longa raiada r
 
 /* ---------- Armazenamento ---------- */
 const KEY="caderneta-cbtc.v1";
-const S = { passadas:{}, estado:{ perfil:{nome:"",clube:""}, equipamentos:[], feitas:{}, material:{}, matItens:MAT_PADRAO.slice(), exp:{modo:"manual",url:"",cab:false}, ajudaVista:false, atualizado:0, migrV2:false } };
+const S = { passadas:{}, estado:{ perfil:{nome:"",clube:""}, equipamentos:[], feitas:{}, material:{}, matItens:MAT_PADRAO.slice(), exp:{cab:false}, ajudaVista:false, atualizado:0, migrV2:false } };
 function loadLocal(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); if(d.passadas) S.passadas=d.passadas; if(d.estado) S.estado=Object.assign(S.estado,d.estado); } }catch(e){} }
 function saveLocal(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 
@@ -607,7 +582,7 @@ async function initRemote(){
 }
 /* conteúdo mudou: nova versão (vai de novo para a planilha) */
 function salvarPassada(p){ p.atualizado=Date.now(); p.meta=p.atualizado; S.passadas[p.id]=p; saveLocal(); remoteWrite("p_"+p.id,p); }
-/* só controle interno (exportada, enviada): não cria versão nova */
+/* só controle interno (exportada): não cria versão nova */
 function salvarMeta(p){ p.meta=Date.now(); S.passadas[p.id]=p; saveLocal(); remoteWrite("p_"+p.id,p); }
 let estadoTimer=null;
 function salvarEstado(){ S.estado.atualizado=Date.now(); saveLocal(); clearTimeout(estadoTimer); estadoTimer=setTimeout(()=>remoteWrite("estado",S.estado),800); }
@@ -737,12 +712,18 @@ function migrar(){
     if(!p.tipo) p.tipo="prova";
     if(p.categoria==="Cal. 12") p.categoria="Longa lisa permitida";
     if(p.exportado&&!p.exportadoEm) p.exportadoEm=p.atualizado||p.criado||1;
-    if(p.enviado&&!p.enviadoEm) p.enviadoEm=p.atualizado||p.criado||1;
+    // envio automático saiu (2.1.3): o que foi enviado conta como exportado
+    if(p.enviado&&!p.exportadoEm) p.exportadoEm=p.atualizado||p.criado||1;
+    if(p.enviadoEm){ p.exportadoEm=Math.max(p.exportadoEm||0,p.enviadoEm); delete p.enviadoEm; }
     delete p.exportado; delete p.enviado;
     if(!p.meta) p.meta=p.atualizado||p.criado||0;
   });
   // feitas da v1 não sabiam a categoria: valem para todas
   Object.keys(S.estado.feitas||{}).forEach(et=>{ const m=S.estado.feitas[et]; Object.keys(m).forEach(k=>{ if(!k.includes("|")){ m["*|"+k]=true; delete m[k]; } }); });
+  // 2.1.3: envio automático removido; quem usava vê um aviso uma vez
+  const ex=S.estado.exp||(S.estado.exp={cab:false});
+  if(ex.modo==="auto"||ex.url){ S.estado.avisoFimAuto=true; }
+  if("modo" in ex||"url" in ex||"erro" in ex){ delete ex.modo; delete ex.url; delete ex.erro; saveLocal(); }
   // 2.1.2: obreias coloridas do alvo 4 cores, uma vez só (se apagar, não volta)
   if(!S.estado.migrMat4c){
     S.estado.migrMat4c=true; const L=S.estado.matItens||(S.estado.matItens=MAT_PADRAO.slice());
@@ -974,8 +955,7 @@ function onSubmit(ev){
   const tipo=p.tipo;
   limparForm(tipo==="prova"?p.provaId:null); if(tipo==="treino") setTipo("treino");
   renderAll();
-  toast((eraEdicao?"Alterações salvas":(tipo==="treino"?"Treino salvo":"Passada salva")) + (S.estado.exp.modo==="auto"?" · enviando":""));
-  if(S.estado.exp.modo==="auto") enviarPendentes(true);
+  toast((eraEdicao?"Alterações salvas":(tipo==="treino"?"Treino salvo":"Passada salva")));
 }
 
 /* ---------- Resultados ---------- */
@@ -1006,7 +986,7 @@ function renderHist(){
   const tudo=vivas().filter(p=>p.etapa===etapa).sort((a,b)=>(b.data+b.criado).localeCompare(a.data+a.criado));
   $("#passadas").innerHTML = tudo.length? tudo.map(p=>{
     const treino=p.tipo==="treino";
-    const exp = (p.exportadoEm||p.enviadoEm) ? (pendenteExport(p)?" · alterada depois de exportar":" · exportada") : "";
+    const exp = p.exportadoEm ? (pendenteExport(p)?" · alterada depois de exportar":" · exportada") : "";
     return `<div class="passada"><div style="min-width:0"><div class="prova-nome">${treino?'<span class="tag treino">Treino</span> ':""}${esc(p.prova)}</div>
       <div class="meta"><span>${dataBR(p.data)}</span><span>${esc(p.categoria)}</span><span>${esc([p.arma,p.calibre].filter(Boolean).join(" · "))}</span><span>${esc(p.municao)}</span></div></div>
       <div class="num" style="text-align:right">${treino?`<div>${p.disparos??"–"} disp.</div>`:`<div>${fmt(p.pontos,0)} pts</div><div class="small muted">${fmt(p.tempo)} s${p.hf!=null?" · HF "+fmt(p.hf,2):""}</div>`}</div>
@@ -1106,7 +1086,6 @@ function salvarEquip(ev){
 
 /* ---------- Exportação ---------- */
 const pendenteExport = p=> p.apagado ? !!p.exportadoEm && (p.atualizado||0)>p.exportadoEm : (!p.exportadoEm || (p.atualizado||0)>p.exportadoEm);
-const pendenteEnvio = p=> p.apagado ? !!p.enviadoEm && (p.atualizado||0)>p.enviadoEm : (!p.enviadoEm || (p.atualizado||0)>p.enviadoEm);
 function linha(p){
   const prova=BYID[p.provaId];
   return [p.id,p.data,p.etapa,p.fed||"",p.prova,p.alvo||"",p.categoria,p.arma,p.calibre,p.municao,p.carga,p.pontos,p.tempo,p.disparos,p.x,p.miss,
@@ -1142,65 +1121,11 @@ async function copiar(txt){
   catch(e){ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} ta.remove(); return ok; }
 }
 function renderExp(){
-  const modo=S.estado.exp.modo;
-  $$("#exp-modo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===modo));
-  $("#box-auto").hidden = modo!=="auto";
-  const bm=$("#box-manual"), ba=$("#box-auto"); if(modo==="auto") bm.before(ba); else bm.after(ba);
-  $("#exp-modo-txt").textContent = modo==="manual"
-    ? "Padrão. Você copia ou baixa as passadas e cola na sua planilha quando quiser."
-    : "Cada lançamento vai sozinho para a sua planilha do Google quando houver internet, e o app confere se chegou. A exportação manual continua disponível.";
+  $("#aviso-fim-auto").hidden = !S.estado.avisoFimAuto;
   const l=selecionadas(); const pend=todas().filter(pendenteExport).length;
   $("#exp-cont").textContent = `${l.length} linha${l.length===1?"":"s"} selecionada${l.length===1?"":"s"} · ${pend} pendente${pend===1?"":"s"} desde a última exportação`;
   $("#exp-cab").checked = !!S.estado.exp.cab;
-  $("#auto-url").value = S.estado.exp.url||"";
-  const pe=todas().filter(pendenteEnvio).length;
-  const st=$("#auto-status");
-  if(S.estado.exp.erro) st.textContent=S.estado.exp.erro;
-  else st.textContent = !S.estado.exp.url ? "Cole o endereço do script para ligar o envio." : pe? `${pe} lançamento${pe>1?"s":""} aguardando envio ou confirmação.` : "Tudo enviado e confirmado pela planilha.";
   $("#p-nome").value=S.estado.perfil.nome||""; $("#p-clube").value=S.estado.perfil.clube||"";
-}
-/* confirma pela planilha quais IDs chegaram (resposta em JSONP, porque o Google não libera leitura direta) */
-function verificar(url,ids){
-  return new Promise((resolve,reject)=>{
-    const cb="cbtcv"+uid().replace(/\W/g,""); const s=document.createElement("script");
-    const fim=()=>{ delete window[cb]; s.remove(); clearTimeout(t); };
-    const t=setTimeout(()=>{ fim(); reject(new Error("tempo")); },15000);
-    window[cb]=r=>{ fim(); resolve(r||{}); };
-    s.onerror=()=>{ fim(); reject(new Error("rede")); };
-    s.src=url+(url.includes("?")?"&":"?")+"acao=verificar&cb="+cb+"&ids="+encodeURIComponent(ids.join(","));
-    document.head.appendChild(s);
-  });
-}
-let enviando=false;
-async function enviarPendentes(silencioso,teste){
-  const url=(S.estado.exp.url||"").trim();
-  if(!/^https:\/\/script\.google\.com\//.test(url)){ if(!silencioso) toast("Cole o endereço do script (começa com https://script.google.com/)."); return; }
-  if(dentroDoClaude()){ if(!silencioso) toast("Aqui no Claude o envio é bloqueado. Funciona no app instalado."); return; }
-  if(!navigator.onLine){ if(!silencioso) toast("Sem internet. Envio quando a conexão voltar."); return; }
-  if(enviando) return; enviando=true;
-  try{
-    const testeId="TESTE-"+uid();
-    const l = teste? [] : todas().filter(pendenteEnvio);
-    const linhas = teste? [[testeId,hoje(),mesAtual(),"","Linha de teste","","","","","","",null,null,null,null,null,null,"Pode apagar esta linha",S.estado.perfil.nome||"","Teste","",Date.now()]] : l.map(linha);
-    if(!linhas.length){ if(!silencioso) toast("Nada pendente."); return; }
-    await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({atirador:S.estado.perfil.nome||"",linhas})});
-    const ids=teste?[testeId]:l.map(p=>p.id);
-    let confirmados={};
-    try{
-      for(let i=0;i<ids.length;i+=40){ const r=await verificar(url,ids.slice(i,i+40)); Object.assign(confirmados,r.ids||{}); }
-    }catch(e){
-      S.estado.exp.erro="Enviado, mas a planilha não confirmou. Confira o endereço e se o script é a versão nova (Mais → Como ligar).";
-      salvarEstado(); renderExp(); if(!silencioso) toast("Não consegui confirmar o recebimento"); return;
-    }
-    if(teste){ S.estado.exp.erro=""; salvarEstado(); renderExp(); toast(confirmados[testeId]?"Planilha ligada: a linha de teste chegou":"A linha de teste não chegou. Confira o endereço."); return; }
-    let ok=0;
-    l.forEach(p=>{ const v=confirmados[p.id]; if(v!=null&&Number(v)>=(p.atualizado||0)){ p.enviadoEm=p.atualizado||Date.now(); p.exportadoEm=Math.max(p.exportadoEm||0,p.enviadoEm); salvarMeta(p); ok++; } });
-    S.estado.exp.erro = ok<l.length ? `${l.length-ok} lançamento${l.length-ok>1?"s":""} sem confirmação. Tente de novo.` : "";
-    salvarEstado(); renderExp(); renderHist();
-    if(!silencioso||ok) toast(ok===l.length?`${ok} enviado${ok>1?"s":""} e confirmado${ok>1?"s":""}`:`${ok} de ${l.length} confirmados`);
-  }catch(e){
-    if(!silencioso) toast("Falhou o envio. Confira o endereço e a internet.");
-  }finally{ enviando=false; }
 }
 const dentroDoClaude = ()=>!!(window.claude&&window.claude.use);
 
@@ -1244,60 +1169,6 @@ function importar(txt){
   saveLocal(); renderAll(); return n;
 }
 
-/* ---------- Código do Apps Script ---------- */
-const GS = `// Caderneta CBTC 2.0: recebe os lançamentos do app e grava na aba "Histórico".
-// Atualiza a linha quando a passada é editada ou apagada (confere ID e Versão)
-// e responde ao app quais lançamentos chegaram.
-const ABA = 'Histórico';
-const COLUNAS = 22;      // A até V
-const COL_VERSAO = 22;   // coluna V
-
-function aba_() { return SpreadsheetApp.getActive().getSheetByName(ABA); }
-
-function indice_(aba) {
-  const ids = aba.getRange('A2:A').getValues();
-  let n = 0; while (n < ids.length && ids[n][0] !== '') n++;
-  const vers = n ? aba.getRange(2, COL_VERSAO, n, 1).getValues() : [];
-  const mapa = {};
-  for (let i = 0; i < n; i++) mapa[String(ids[i][0])] = { linha: i + 2, versao: Number(vers[i][0]) || 0 };
-  return { mapa: mapa, proxima: n + 2 };
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const corpo = JSON.parse(e.postData.contents);
-    const aba = aba_();
-    const idx = indice_(aba);
-    (corpo.linhas || []).forEach(function (l) {
-      const linha = l.slice(0, COLUNAS).map(function (v) { return v === null ? '' : v; });
-      while (linha.length < COLUNAS) linha.push('');
-      const id = String(linha[0]);
-      const versao = Number(linha[COL_VERSAO - 1]) || 0;
-      const atual = idx.mapa[id];
-      let r;
-      if (atual) { if (versao < atual.versao) return; r = atual.linha; }
-      else { r = idx.proxima++; }
-      aba.getRange(r, 3).setNumberFormat('@');
-      aba.getRange(r, 1, 1, COLUNAS).setValues([linha]);
-      idx.mapa[id] = { linha: r, versao: versao };
-    });
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function doGet(e) {
-  const cb = String(e.parameter.cb || 'cb').replace(/[^\\w]/g, '');
-  const pedidos = String(e.parameter.ids || '').split(',').filter(String);
-  const mapa = indice_(aba_()).mapa;
-  const res = {};
-  pedidos.forEach(function (id) { if (mapa[id]) res[id] = mapa[id].versao; });
-  return ContentService.createTextOutput(cb + '(' + JSON.stringify({ ok: true, ids: res }) + ')')
-    .setMimeType(ContentService.MimeType.JAVASCRIPT);
-}`;
 
 /* ---------- Navegação ---------- */
 const VIEWS=["etapa","lancar","hist","habit","mat","mais"];
@@ -1349,9 +1220,9 @@ function bind(){
   $$("#f-tipo button").forEach(b=>b.addEventListener("click",()=>{ setTipo(b.dataset.v); if(b.dataset.v==="prova") onProvaChange(); else if(!editando) $("#f-disp").value=""; }));
   $("#btn-cancelar").addEventListener("click",()=>{ limparForm(); mostrar("hist"); });
   $("#passadas").addEventListener("click",e=>{
-    const cb=e.target.closest("[data-cbtc]"); if(cb){ const p=S.passadas[cb.dataset.cbtc]; p.cbtc=!p.cbtc; salvarPassada(p); renderAll(); toast(p.cbtc?"Marcada como lançada na CBTC":"Marcação removida"); if(S.estado.exp.modo==="auto") enviarPendentes(true); return; }
+    const cb=e.target.closest("[data-cbtc]"); if(cb){ const p=S.passadas[cb.dataset.cbtc]; p.cbtc=!p.cbtc; salvarPassada(p); renderAll(); toast(p.cbtc?"Marcada como lançada na CBTC":"Marcação removida"); return; }
     const ed=e.target.closest("[data-edit]"); if(ed){ editar(ed.dataset.edit); return; }
-    const de=e.target.closest("[data-del]"); if(de){ const p=S.passadas[de.dataset.del]; pedirConfirmacao(`Apagar ${p.tipo==="treino"?"o treino":"a passada de "+p.prova} de ${dataBR(p.data)}?`,()=>{ p.apagado=true; salvarPassada(p); renderAll(); toast("Apagado"); if(S.estado.exp.modo==="auto") enviarPendentes(true); }); }
+    const de=e.target.closest("[data-del]"); if(de){ const p=S.passadas[de.dataset.del]; pedirConfirmacao(`Apagar ${p.tipo==="treino"?"o treino":"a passada de "+p.prova} de ${dataBR(p.data)}?`,()=>{ p.apagado=true; salvarPassada(p); renderAll(); toast("Apagado"); }); }
   });
   $("#confirm-sim").addEventListener("click",()=>{ $("#confirm").hidden=true; if(confirmar) confirmar(); confirmar=null; });
   $("#confirm-nao").addEventListener("click",()=>{ $("#confirm").hidden=true; confirmar=null; });
@@ -1372,7 +1243,7 @@ function bind(){
   $$("#e-tipo button, #e-alma button, #e-uso button").forEach(b=>b.addEventListener("click",()=>{ setSeg(b.parentElement.id,b.dataset.v); equipFormSync(); }));
   $("#equip-form").addEventListener("submit",salvarEquip);
   $("#equip-cancelar").addEventListener("click",()=>$("#equip-sheet").hidden=true);
-  $$("#exp-modo button").forEach(b=>b.addEventListener("click",()=>{ S.estado.exp.modo=b.dataset.v; salvarEstado(); renderExp(); }));
+  $("#fim-auto-ok").addEventListener("click",()=>{ S.estado.avisoFimAuto=false; salvarEstado(); renderExp(); });
   $("#exp-periodo").addEventListener("change",renderExp);
   $("#exp-cab").addEventListener("change",e=>{ S.estado.exp.cab=e.target.checked; salvarEstado(); });
   $("#exp-copiar").addEventListener("click",async()=>{ const l=selecionadas(); if(!l.length){ toast("Nada para exportar."); return; } const ok=await copiar(tsv(l,$("#exp-cab").checked)); if(ok){ marcarExportadas(l); toast(`${l.length} linha${l.length>1?"s":""} copiada${l.length>1?"s":""}. Cole na planilha.`); } else toast("Não consegui copiar. Tente Baixar CSV."); });
@@ -1380,11 +1251,6 @@ function bind(){
   $("#exp-xlsx").addEventListener("click",async()=>{ const l=selecionadas(); if(!l.length){ toast("Nada para exportar."); return; } if(!window.XLSX){ toast("Excel indisponível sem internet. Use CSV ou Copiar."); return; }
     const ws=XLSX.utils.aoa_to_sheet([COLS].concat(l.map(linha))); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Histórico");
     const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"}); const ok=await oferecerArquivo(nomeArq("xlsx"),new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})); if(ok){ marcarExportadas(l); toast("Planilha pronta"); } });
-  $("#auto-url").addEventListener("change",e=>{ S.estado.exp.url=e.target.value.trim(); S.estado.exp.erro=""; salvarEstado(); renderExp(); });
-  $("#auto-enviar").addEventListener("click",()=>enviarPendentes(false));
-  $("#auto-testar").addEventListener("click",()=>{ S.estado.exp.url=$("#auto-url").value.trim(); salvarEstado(); enviarPendentes(false,true); });
-  $("#gs-code").textContent=GS;
-  $("#gs-copiar").addEventListener("click",async()=>{ toast(await copiar(GS)?"Código copiado":"Selecione e copie o código à mão"); });
   $("#p-nome").addEventListener("change",e=>{ S.estado.perfil.nome=e.target.value.trim(); salvarEstado(); renderAll(); });
   $("#p-clube").addEventListener("change",e=>{ S.estado.perfil.clube=e.target.value.trim(); salvarEstado(); renderAll(); });
   $("#imp-file").addEventListener("change",e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const txt=String(r.result); const rows=parseCSV(txt); const h=(rows[0]||[]).map(s=>s.trim());
@@ -1393,7 +1259,6 @@ function bind(){
   $("#btn-ajuda").addEventListener("click",()=>$("#ajuda").hidden=false);
   $("#ajuda-ok").addEventListener("click",()=>{ $("#ajuda").hidden=true; if(!S.estado.ajudaVista){ S.estado.ajudaVista=true; salvarEstado(); } });
   $("#btn-recarregar").addEventListener("click",()=>location.reload());
-  window.addEventListener("online",()=>{ if(S.estado.exp.modo==="auto") enviarPendentes(true); });
 }
 
 /* ---------- Início ---------- */
@@ -1407,6 +1272,7 @@ renderAll();
 let v0="etapa"; try{ v0=sessionStorage.getItem("cbtc.view")||"etapa"; }catch(e){}
 mostrar(v0);
 if(!S.estado.ajudaVista) $("#ajuda").hidden=false;
+if(S.estado.avisoFimAuto) setTimeout(()=>toast("O envio automático para o Google saiu do app. Veja em Mais → Exportar."),900);
 if(S.estado.avisoMigr){ S.estado.avisoMigr=false; salvarEstado(); setTimeout(()=>toast("Criei sua lista de armas a partir dos lançamentos. Confira em Mais."),600); }
 initRemote();
 if(!dentroDoClaude() && "serviceWorker" in navigator && location.protocol==="https:"){
@@ -1414,7 +1280,6 @@ if(!dentroDoClaude() && "serviceWorker" in navigator && location.protocol==="htt
   navigator.serviceWorker.register("sw.js").catch(()=>{});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(tinha){ $("#aviso-atualizar").hidden=false; mostrar("etapa"); } });
 }
-if(S.estado.exp.modo==="auto") setTimeout(()=>enviarPendentes(true),1500);
 })();
 </script>
 </body>

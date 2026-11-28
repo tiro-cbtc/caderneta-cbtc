@@ -6,7 +6,7 @@ App de celular para organizar a participação nas provas da CBTC (Confederaçã
 - Lançamento de cada passada (pontos, tempo, disparos, X, miss) com cálculo do hit factor.
 - Melhor resultado da etapa e comparação com o mês anterior.
 - Checklist do material.
-- Exportação para planilha (copiar, CSV ou Excel) e envio automático opcional para o Google Planilhas.
+- Exportação para planilha (copiar, CSV ou Excel).
 
 Funciona em iPhone, Android e computador, instala na tela inicial e roda sem internet depois da primeira abertura. Os resultados ficam só no aparelho de cada atirador.
 
