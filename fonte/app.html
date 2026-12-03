@@ -457,13 +457,13 @@ details.docs[open] summary{margin-bottom:0}
 <script>
 (function(){
 "use strict";
-const APP_VERSAO = "2.1.3 · 27/11/2026";
+const APP_VERSAO = "2.1.4 · 03/12/2026";
 /* ---------- Provas (guia rápido oficial CBTC 19/10/2026, cards do app e vídeos) ---------- */
 const P = (id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec)=>({id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec:mec||null});
 const PROVAS = [
  P("mq-qa","CBTC","Municiamento Quântico Qualquer Arma","TRP",1,10,100,"Bancada: arma aberta, carregador vazio e 1 munição",["curta","longa","12"],"hf","Municiar o carregador, alimentar a arma e disparar. Lever action: munição pela janela lateral ou pela câmara."),
  P("mq-cac","CBTC","Municiamento Quântico CAC","TRP",1,10,null,"Bancada: arma vazia",["12"],"hf","Pegar a munição (balote), municiar, fechar a arma e disparar. Tempo indeterminado."),
- P("rec","CBTC","Recarga de Emergência","TRP",2,5,100,"Curta no coldre; longa na altura da cintura; carregador extra no bolso ou porta-carregador",["curta","longa"],"hf","1 munição em cada carregador: disparar, trocar com a arma aberta e disparar. Lever action: recarga pela janela ou câmara."),
+ P("rec","CBTC","Recarga de Emergência","TRP",2,5,100,"Curta no coldre; longa somente na linha da cintura; carregador extra no bolso ou porta-carregador",["curta","longa"],"hf","1 munição em cada carregador: disparar, trocar com a arma aberta e disparar. Lever action: recarga pela janela ou câmara."),
  P("rec12","CBTC","Recarga de Emergência Cal. 12","TRP",2,7,30,"Arma vazia na bancada, em pronto baixo ou linha de cintura",["12"],"hf","Municiar e disparar no alvo 1; abrir, remuniciar e disparar no alvo 2."),
  P("357b","CBTC","357 Básico","TRP",3,7,5,"Pronto baixo",["curta"],"hf","3 disparos."),
  P("357a","CBTC","357 Avançado","TRP",5,7,3,"Coldre",["curta"],"hf","Sacar e fazer 5 disparos. Cada disparo depois dos 3 s vale −10."),
