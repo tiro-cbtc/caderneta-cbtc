@@ -471,7 +471,7 @@ details.docs[open] summary{margin-bottom:0}
 <script>
 (function(){
 "use strict";
-const APP_VERSAO = "2.1.4 · 03/12/2026";
+const APP_VERSAO = "2.1.5 · 26/12/2026";
 /* ---------- Provas (guia rápido oficial CBTC 19/10/2026, cards do app e vídeos) ---------- */
 const P = (id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec)=>({id,fed,nome,alvo,disp,dist,tempo,saida,armas,rank,exec,mec:mec||null});
 const PROVAS = [
@@ -482,7 +482,7 @@ const PROVAS = [
  P("357b","CBTC","357 Básico","TRP",3,7,5,"Pronto baixo",["curta"],"hf","3 disparos."),
  P("357a","CBTC","357 Avançado","TRP",5,7,3,"Coldre",["curta"],"hf","Sacar e fazer 5 disparos. Cada disparo depois dos 3 s vale −10."),
  P("tamp","CBTC","Prova da Tampinha","TRP",5,7,60,"Pronto baixo",["curta","longa"],"pontos","5 disparos. Só contam os do centro branco (10 cada)."),
- P("rclub","CBTC","Copa Recarga Club","TRP",6,7,100,"Bancada, coldre ou velado. Arma vazia e fechada",["curta"],"hf","3 carregadores com 2: inserir, manobrar, 2 disparos; trocar, 2; trocar, 2. Cada alvo recebe 3."),
+ P("rclub","CBTC","Copa Recarga Club","TRP",6,7,30,"Curta na bancada, coldre ou velado; longa na bancada ou encostada na cintura. Arma vazia e fechada",["curta","longa"],"hf","3 carregadores com 2: inserir, manobrar, 2 disparos; trocar, 2; trocar, 2. Cada alvo recebe 3."),
  P("proarmas","CBTC","Copa ProArmas","TRP",8,5,10,"Coldre",["curta"],"hf","4 disparos no alvo 1, troca de carregador, 4 no alvo 2."),
  P("minip","CBTC","Mini President","TRP",8,7,30,"Curta no coldre; longa em pronto baixo, travada",["curta","longa"],"hf","2 no A, 2 no B, recarga de emergência, 2 no B, 2 no A."),
  P("revint","CBTC","Copa Revint","TRP",10,5,15,"Coldre",["curta"],"hf","2 num alvo, 3 no outro; troca de carregador; 2 no mesmo alvo onde parou, 3 no primeiro. Cada alvo termina com 5. A ordem dos alvos não altera a prova."),
@@ -490,7 +490,7 @@ const PROVAS = [
  P("norisk","CBTC","Copa No Risk","4 Cores",10,7,20,"Bancada, coldre ou pronto baixo",["curta"],"pontos","4 no vermelho, 1 no amarelo, troca obrigatória, 3 no azul, 2 no verde."),
  P("amigos","CBTC","Competição entre Amigos","4 Cores",20,10,90,"Pronto baixo",["curta","longa"],"pontos","5 disparos em cada cor, na ordem que quiser, com ou sem recarga."),
  P("voeste","CBTC","Velho Oeste","Humanoide",1,5,15,"Revólver no coldre ou bancada; lever action com 1 no tubo, câmara vazia",["curta","longa"],"hf","Só revólver ou lever action. Revólver: sacar e disparar. Lever: levar à visada, manobrar e disparar.",["revolver","lever"]),
- P("guns","CBTC","Copa Guns N'Shot","Humanoide",2,7,100,"Coldre velado, jaqueta fechada, mãos ao longo do corpo",["curta"],"hf","Sacar, 1 disparo, recarga tática (o carregador não pode cair), 1 disparo."),
+ P("guns","CBTC","Copa Guns N'Shot","Humanoide",2,7,20,"Coldre velado, jaqueta fechada, mãos ao longo do corpo",["curta"],"hf","Sacar, 1 disparo, recarga tática (o carregador não pode cair), 1 disparo."),
  P("543","CBTC","5, 4, 3","Humanoide",3,7,60,"Pronto baixo",["curta","longa"],"pontos","1 disparo no 5, 1 no 4 e 1 no 3. Só conta um por zona. Máximo de 12."),
  P("mozb","CBTC","Moçambique Drill Básico","Humanoide",3,7,7,"Pronto baixo",["curta","longa"],"hf","2 no peito e 1 na cabeça. Na cabeça só valem as zonas do 5 ao 3. Alma lisa desclassifica."),
  P("moza","CBTC","Moçambique Drill Avançado","Humanoide",3,7,7,"Coldre",["curta"],"hf","2 no peito e 1 na cabeça, saindo do coldre. Máximo de 15."),
